@@ -34,7 +34,7 @@ const fixCursor = (node: Node): Node => {
 const fixContainer = (
     container: Node,
 ): Node => {
-    let wrapper: HTMLElement | null = null;
+    let wrapper = null as HTMLElement | null;
     // We can't wrap stuff inside some tags with <div>, because of the HTML
     // parsing rules — when you read it out as HTML then write it back, you'll
     // end up with a different DOM tree (e.g. when inside a <p>, encountering
@@ -52,8 +52,30 @@ const fixContainer = (
             wrapper = null;
         }
     });
-    wrapper && container.append(fixCursor(wrapper));
+    wrapper
+        && (wrapper.children.length || wrapper.textContent.trim().length || !container.firstChild)
+        && container.append(fixCursor(wrapper));
     return container;
+};
+
+const fixContainersAround = (
+    node: Node,
+    root: Element,
+    backwards: boolean,
+): void => {
+    while (node !== root) {
+        const parent = node.parentNode!;
+        fixContainer(parent);
+        let sibling = backwards ? node.previousSibling : node.nextSibling;
+        if (sibling) {
+            while (sibling && isContainer(sibling)) {
+                fixContainer(sibling);
+                sibling = backwards ? sibling.lastChild : sibling.firstChild;
+            }
+            return;
+        }
+        node = parent;
+    }
 };
 
 const split = (
@@ -259,6 +281,7 @@ const mergeContainers = (node: Node, root: Element): void => {
 
 export {
     fixContainer,
+    fixContainersAround,
     fixCursor,
     mergeContainers,
     mergeInlines,

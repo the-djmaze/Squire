@@ -1,6 +1,6 @@
 import { getNextBlock } from '../node/Block';
 import {
-    fixContainer,
+    fixContainersAround,
     mergeWithBlock,
     mergeContainers,
 } from '../node/MergeSplit';
@@ -44,7 +44,7 @@ const Delete = (self: Squire, event: KeyboardEvent, range: Range): void => {
             return;
         }
         // In case inline data has somehow got between blocks.
-        fixContainer(current.parentNode!);
+        fixContainersAround(current, root, false);
         // Now get next block
         next = getNextBlock(current, root);
         // Must not be at the very end of the text area.

@@ -745,6 +745,23 @@ describe('Squire RTE', () => {
             expect(squireContainer.querySelectorAll('div').length).toBe(1);
             expect(squireContainer.textContent).toBe('helloworld');
         });
+
+        it('does not pull a nested quote out of its quote', () => {
+            editor.setHTML(
+                '<p>wrote:</p><blockquote>hi<br><blockquote>inner</blockquote>outer</blockquote>',
+            );
+            const text = squireContainer.querySelector('p')!.firstChild as Text;
+            const range = document.createRange();
+            range.setStart(text, text.data.length);
+            range.collapse(true);
+            editor.setSelection(range);
+
+            dispatchKey('Delete');
+            expect(squireContainer.querySelector('p')!.textContent).toBe('wrote:hi');
+            expect(
+                squireContainer.querySelector('blockquote blockquote')?.textContent,
+            ).toBe('inner');
+        });
     });
 
     describe('Backspace key handler', () => {
@@ -783,6 +800,22 @@ describe('Squire RTE', () => {
             dispatchKey('Backspace');
             expect(squireContainer.querySelectorAll('div').length).toBe(1);
             expect(squireContainer.textContent).toBe('helloworld');
+        });
+
+        it('merges into the outer quote rather than a nested one', () => {
+            editor.setHTML(
+                '<blockquote>hi<br><blockquote>inner</blockquote>outer</blockquote><div><br></div>',
+            );
+            const range = document.createRange();
+            range.setStart(squireContainer.lastElementChild!, 0);
+            range.collapse(true);
+            editor.setSelection(range);
+
+            dispatchKey('Backspace');
+            const node = editor.getSelection().startContainer;
+            const block = node instanceof Element ? node : node.parentElement!;
+            expect(block.closest('blockquote blockquote')).toBeNull();
+            expect(block.textContent).toBe('outer');
         });
     });
 

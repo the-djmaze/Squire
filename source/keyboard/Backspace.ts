@@ -1,7 +1,7 @@
 import type { Squire } from '../Editor';
 import { getPreviousBlock } from '../node/Block';
 import {
-    fixContainer,
+    fixContainersAround,
     mergeContainers,
     mergeWithBlock,
 } from '../node/MergeSplit';
@@ -35,7 +35,7 @@ const Backspace = (self: Squire, event: KeyboardEvent, range: Range): void => {
         }
         let current = startBlock;
         // In case inline data has somehow got between blocks.
-        fixContainer(current.parentNode!);
+        fixContainersAround(current, root, true);
         // Now get previous block
         const previous = getPreviousBlock(current, root);
         // Must not be at the very beginning of the text area.
